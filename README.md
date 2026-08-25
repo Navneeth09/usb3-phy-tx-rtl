@@ -137,5 +137,6 @@ COMPLETE TX→RX DIGITAL COMMUNICATION DATAPATH: IN DEVELOPMENT
 
 ## Author
 
-- **Navneeth** ([@Navneeth09](https://github.com/Navneeth09)) 
+- **Navneeth** ([@Navneeth09](https://github.com/Navneeth09))
+- **Uttam Reddy** ([@Uttam029](https://github.com/Uttam029))
 
