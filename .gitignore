@@ -1,0 +1,35 @@
+# Xilinx Vivado & EDA Tool Temporary Output
+.Xil/
+xsim.dir/
+.cache/
+.gen/
+.hw/
+.ip_user_files/
+vivado_project/
+
+# Logs & Journal Files
+*.log
+*.jou
+*.pb
+*.str
+*.backup.log
+*.backup.jou
+
+# Simulator Output & Waveforms
+*.vcd
+*.wdb
+*.wcfg.bak
+
+# Compilation Artifacts
+xsim.dir/
+xelab.pb
+xvlog.pb
+xvhdl.pb
+
+# OS & Editor Files
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.idea/
+.vscode/
