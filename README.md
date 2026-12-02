@@ -61,10 +61,10 @@ Synthesizable Verilog-2001 implementation and FPGA realization of a complete **U
 | :--- | :--- | :--- | :--- |
 | **TX Simulation Verification** | **PASS** | AMD Vivado `xsim` | 1347 transactions, 256/256 data, 12/12 K-codes, invalid-K detection, 0 errors, 2-cycle latency. |
 | **RX Simulation Verification** | **PASS** | AMD Vivado `xsim` | 8b/10b unit test PASS, PRBS-16 descrambler reversibility PASS, 2-cycle latency. |
-| **TX$\to$RX Loopback Regression** | **PASS** | AMD Vivado `xsim` | 1331 transactions, 1328 scoreboard matches, 0 mismatches, 4-cycle latency. |
+| **TX → RX Loopback Regression** | **PASS** | AMD Vivado `xsim` | 1331 transactions, 1328 scoreboard matches, 0 mismatches, 4-cycle latency. |
 | **ZedBoard Top Wrapper Sim** | **PASS** | AMD Vivado `xsim` | Manual + 36 auto-mode pulses (incl. `4'hF` K28.5 slots & `0x0F` invalid-K error flag), 0 errors. |
-| **K28.5 Comma Aligner Sim** | **PASS** | AMD Vivado `xsim` | All 10 bit-slip offsets (`0..9`), both K28.5 polarities (`RD-`/`RD+`), full TX$\to$RX recovery, 0 errors. |
-| **Dual-Clock CDC & SKP Sim** | **PASS** | AMD Vivado `xsim` | Async Gray-FIFO (`rx_clk` $\leftrightarrow$ `sys_clk`), $\pm$20,000 ppm & +300 ppm drift, pairwise SKP drop & elastic hold, 0 errors. |
+| **K28.5 Comma Aligner Sim** | **PASS** | AMD Vivado `xsim` | All 10 bit-slip offsets (`0..9`), both K28.5 polarities (`RD-`/`RD+`), full TX → RX recovery, 0 errors. |
+| **Dual-Clock CDC & SKP Sim** | **PASS** | AMD Vivado `xsim` | Async Gray-FIFO (`rx_clk` ↔ `sys_clk`), ±20,000 ppm & +300 ppm drift, pairwise SKP drop & elastic hold, 0 errors. |
 | **FPGA Top Synthesis & P&R** | **PASS** | `xc7z020clg484-1` | `zedboard_phy_top`: 220 Slice LUTs (0.41%), 183 FFs (0.17%), 0 latches. |
 | **Timing Closure (FPGA Top)** | **PASS** | AMD Vivado 2024.2 | 100 MHz constraint ($10.0 \text{ ns}$). **WNS = +3.027 ns**, **WHS = +0.119 ns** ($F_{max} = 143.4 \text{ MHz}$). |
 | **Dual-Clock CDC P&R & STA** | **PASS** | `xc7z020clg484-1` | `phy_rx_cdc_top`: 211 LUTs (8 LUTRAM), 132 FFs; `rx_clk` WNS **+2.977 ns**, `sys_clk` WNS **+3.448 ns**, `max_delay` MET. |
@@ -134,9 +134,9 @@ archive/                        # Chronological Earlier Coursework Prototypes
 ├── 01_scrambler_prototype/     # Initial PRBS-16 LFSR prototypes & schematic
 ├── 02_tx_coursework_dsd/       # Early TX-only 8b/10b + scrambler modules
 └── 03_tx_zedboard_v1/          # Initial ZedBoard TX-only wrapper & XDC
+```
 
 > *Note: Generated FPGA implementation outputs (`results/fpga/*.txt`, `*.bit`) are produced locally by running `scripts/build_fpga.tcl` and excluded from Git tracking via `.gitignore`.*
-```
 
 ---
 
