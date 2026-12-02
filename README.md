@@ -1,221 +1,180 @@
-# USB 3.0 PHY Transmitter — RTL Design & Verification
+# USB 3.0 Digital PHY TX/RX RTL Datapath & FPGA Implementation
 
-Synthesizable Verilog implementation and self-checking verification environment for the digital transmitter (TX) datapath of a USB 3.0-style Physical Layer (PHY).
-
----
-
-## Overview
-
-This project implements the digital TX datapath of a USB 3.0-style PHY in synthesizable SystemVerilog/Verilog (IEEE 1364-2001). The pipeline processes 8-bit input bytes through a 16-bit linear feedback shift register (LFSR) scrambler and an 8b/10b encoder to produce a 10-bit line-coded parallel symbol with running disparity tracking.
-
-```
-Input Byte (8-bit)
-       ↓
-PRBS-16 Scrambler
-       ↓
-8b/10b Encoder
-       ↓
-Encoded Symbol (10-bit)
-```
+Synthesizable Verilog-2001 implementation and FPGA realization of a complete **USB 3.0 Physical Layer (PHY) Digital Datapath**. The repository includes fully verified transmitter (TX) and receiver (RX) datapaths, integrated in a closed digital loopback configuration, and targeted to the **Avnet ZedBoard** (Xilinx Zynq-7000 SoC `xc7z020clg484-1`) with 100% timing closure, power estimation, and bitstream generation.
 
 > [!NOTE]  
-> This project focuses exclusively on the **digital PHY transmitter datapath**. It does **not** include physical-layer analog components (PMA), high-speed serializer/deserializer (GT transceivers), 5-Gbps serial differential I/O, Clock and Data Recovery (CDR), Link Training and Status State Machine (LTSSM), or higher-level USB protocol stack layers.
+> This project focuses exclusively on the **digital PHY datapath**. It does **not** implement physical-layer analog components (PMA), SerDes / GT transceivers, Clock and Data Recovery (CDR), physical differential I/O, Link Training and Status State Machine (LTSSM), or the higher-level USB protocol stack.
 
 ---
 
-## Features
+## 1. System Architecture
 
-- **PRBS-16 LFSR Scrambler:** Synthesizable 16-bit linear feedback shift register implementation using the USB 3.0 standard polynomial.
-- **8b/10b Encoder:** Complete 5b/6b and 3b/4b sub-block encoder mapping 8-bit bytes to 10-bit DC-balanced symbols.
-- **Running Disparity Tracking:** Dynamic $RD-$ / $RD+$ state tracking with automatic disparity inversion and correction.
-- **256 Data Symbol Support:** Full coverage of all 256 data bytes ($D0.0$ through $D31.7$).
-- **12 K-Code Control Symbol Support:** Complete support for all 12 standard 8b/10b control codes ($K28.0$ through $K30.7$).
-- **K28.5 COM Handling:** Dedicated COMMA detection and scrambler bypass logic.
-- **Synchronous 2-Stage Pipeline:** Deterministic input-to-encoded-symbol latency contract of **EXACTLY 2 Clock Cycles**.
-- **Asynchronous Active-Low Reset:** Synchronized reset assertion and clean pipeline clearing.
-- **Self-Checking Verification Suite:** Complete testbench featuring independent behavioral reference models and zero-tolerance scoreboarding.
+```
+                                     USB 3.0 DIGITAL PHY DATAPATH
+                                    ==============================
+
+          +----------------------------------------------------------------------------------+
+          |                                  TX DATAPATH                                     |
+          |  8-bit Input Data  ──►  PRBS-16 Scrambler  ──►  8b/10b Encoder  ──►  10-bit Symbol|
+          +--------------------------------─────────┬----------------------------------------+
+                                                    │
+                                                    │ 10-bit Parallel Digital Channel
+                                                    │ (Deterministic 2-Cycle TX Latency)
+                                                    ▼
+          +----------------------------------------------------------------------------------+
+          |                                  RX DATAPATH                                     |
+          |  10-bit Symbol     ──►  8b/10b Decoder    ──►  PRBS-16 Descrambler ──► 8-bit Output |
+          +----------------------------------------------------------------------------------+
+                                                    │
+                                                    │ Deterministic 2-Cycle RX Latency
+                                                    ▼
+                                     Recovered 8-bit Data Payload
+                               (Exact 4-Cycle End-to-End Pipeline Latency)
+```
 
 ---
 
-## Architecture
+## 2. Key Technical Specifications
 
-The transmitter consists of two cascaded, synchronous pipeline stages:
-
-```
-data_in[7:0]
-data_valid
-is_control
-com
-        │
-        ▼
-+-------------------+
-|   PRBS-16         |   Stage 1: LFSR Scrambler
-|   Scrambler       |   scrambler_byte.v
-+-------------------+
-        │
-        ▼  (Cycle N+1)
-+-------------------+
-|   8b/10b Encoder  |   Stage 2: Line Coding & Disparity
-| + Running         |   encoder_8b10b.v
-|   Disparity       |
-+-------------------+
-        │
-        ▼  (Cycle N+2)
-encoded_symbol[9:0]
-encoded_valid
-rd_out
-```
-
-### Pipeline Latency & Timing
-- **Cycle $N$:** Input transaction (`data_in`, `is_control`, `com`, `data_valid`) accepted.
-- **Cycle $N+1$:** Stage 1 outputs 8-bit scrambled byte (`scrambled_byte`, `scrambled_valid`).
-- **Cycle $N+2$:** Stage 2 outputs 10-bit line-coded symbol (`encoded_symbol`, `encoded_valid`, `rd_out`).
-- **Total Pipeline Latency:** **EXACTLY 2 CLOCK CYCLES**.
+- **Verilog Standard:** IEEE 1364-2001 Synthesizable RTL.
+- **PRBS-16 Scrambler / Descrambler:**
+  - Generator Polynomial: $G(X) = X^{16} + X^5 + X^4 + X^3 + 1$.
+  - Initial Seed: `16'hFFFF`.
+  - LFSR advance: 8 shifts per byte (LSB-first) on valid data payload; frozen on control symbols (`is_control=1`) or COM bypass (`com=0`).
+- **8b/10b Line Code & Disparity Tracker:**
+  - Standard 5b/6b + 3b/4b lookup table partition with running disparity ($RD-$ / $RD+$) tracking.
+  - Complete support for all **12 standard 8b/10b Control Symbols (K-codes)**: $K28.0 \dots K28.7$, $K23.7, K27.7, K29.7, K30.7$.
+  - Full data payload coverage across all 256 byte values ($D0.0 \dots D31.7$).
+- **RX Line Decoder & Error Checking:**
+  - Unambiguous 10b to 8b payload recovery and K-code vs. D-code classification.
+  - Real-time invalid code-group detection (`decode_error`) and running disparity check (`disparity_error`).
+- **Pipeline Latency Contract:**
+  - TX Datapath Latency: **EXACTLY 2 Clock Cycles** ($N \to N+2$).
+  - RX Datapath Latency: **EXACTLY 2 Clock Cycles** ($N+2 \to N+4$).
+  - End-to-End Loopback Latency: **EXACTLY 4 Clock Cycles** ($N \to N+4$).
 
 ---
 
-## Top-Level Interface
+## 3. Verification & FPGA Implementation Matrix
 
-```verilog
-module phy_tx_top (
-    input  wire        clk,
-    input  wire        rst_n,
-    input  wire [7:0]  data_in,
-    input  wire        data_valid,
-    input  wire        is_control,
-    input  wire        com,
-
-    output wire [7:0]  scrambled_byte,
-    output wire        scrambled_valid,
-    output wire [9:0]  encoded_symbol,
-    output wire        encoded_valid,
-    output wire        rd_out
-);
-```
-
-### Signal Definitions
-| Signal | Direction | Width | Description |
+| Milestone / Task | Status | Tool / Target Device | Key Results & Metrics |
 | :--- | :--- | :--- | :--- |
-| `clk` | Input | 1 | Master clock domain (100 MHz target frequency) |
-| `rst_n` | Input | 1 | Active-low asynchronous reset |
-| `data_in` | Input | 8 | 8-bit parallel input byte or K-code character |
-| `data_valid` | Input | 1 | Active-high valid flag for `data_in` |
-| `is_control` | Input | 1 | Symbol classification ($0 = \text{Data byte } Dxx.y$, $1 = \text{Control code } Kxx.y$) |
-| `com` | Input | 1 | Scrambler enable gate ($1 = \text{Active scrambling}$, $0 = \text{Freeze LFSR}$) |
-| `scrambled_byte` | Output | 8 | Stage 1 output: 8-bit scrambled data byte (Cycle $N+1$) |
-| `scrambled_valid` | Output | 1 | Stage 1 output valid flag (Cycle $N+1$) |
-| `encoded_symbol` | Output | 10 | Stage 2 output: 10-bit 8b/10b line-coded symbol (Cycle $N+2$) |
-| `encoded_valid` | Output | 1 | Stage 2 output valid flag (Cycle $N+2$) |
-| `rd_out` | Output | 1 | Stage 2 output: Running disparity state after symbol ($0 = RD-$, $1 = RD+$, Cycle $N+2$) |
+| **TX Simulation Verification** | **PASS** | AMD Vivado `xsim` | 1347 transactions, 256/256 data, 12/12 K-codes, 0 errors, 2-cycle latency. |
+| **RX Simulation Verification** | **PASS** | AMD Vivado `xsim` | 8b/10b unit test PASS, PRBS-16 descrambler reversibility PASS, 2-cycle latency. |
+| **TX$\to$RX Loopback Regression** | **PASS** | AMD Vivado `xsim` | 1331 transactions, 1328 scoreboard matches, 0 mismatches, 4-cycle latency. |
+| **Out-of-Context Synthesis** | **PASS** | AMD Vivado 2024.2 | TX (73 LUTs, 38 FFs), RX (70 LUTs, 42 FFs), 0 latches, 0 errors. |
+| **FPGA Top Synthesis & P&R** | **PASS** | `xc7z020clg484-1` | Top Wrapper: 199 Slice LUTs (0.37%), 156 FFs (0.15%), 69 Slices (0.52%). |
+| **Timing Closure** | **PASS** | AMD Vivado 2024.2 | 100 MHz constraint ($10.0 \text{ ns}$). **WNS = +3.816 ns**, **TNS = 0.000 ns** ($F_{max} = 161.7 \text{ MHz}$). |
+| **Power Estimation** | **PERFORMED** | Vivado `report_power` | Total On-Chip Power: **0.109 W (109 mW)** (Dynamic: 4 mW, Static: 106 mW). |
+| **DRC Verification** | **PASS** | Vivado `report_drc` | 0 Errors, 0 Critical Warnings. |
+| **Bitstream Generation** | **SUCCESS** | Vivado Bitgen | Generated at `results/fpga/zedboard_phy_top.bit`. |
+| **Hardware Validation** | **NOT PERFORMED** | Physical ZedBoard | Physical ZedBoard hardware access was unavailable in current environment. |
 
 ---
 
-## Scrambler (`scrambler_byte.v`)
-
-The scrambling module implements a 16-bit PRBS LFSR conforming to the USB 3.0 specification:
-- **Galois Polynomial:** $G(X) = X^{16} + X^5 + X^4 + X^3 + 1$
-- **Initial LFSR Seed:** `16'hFFFF`
-- **Feedback Tap Logic:** `lfsr[15] ^ lfsr[4] ^ lfsr[3] ^ lfsr[2]`
-- **Processing Order:** LSB-first (8 LFSR shifts per valid data byte)
-- **Control Code Bypass:** When `is_control = 1` or `com = 0`, input bytes pass unscrambled and LFSR stepping is held.
-- **COMMA Handling:** Assertion of `com` gates LFSR advance during framing sequences.
-
----
-
-## 8b/10b Encoder (`encoder_8b10b.v`)
-
-The line encoder maps 8-bit bytes to 10-bit DC-balanced symbols using standard 5b/6b and 3b/4b sub-block partitioning:
-- **Partitioning:** Input byte $[HGFEDCBA]$ is split into 5b sub-block $[EDCBA]$ ($e5$) and 3b sub-block $[HGF]$ ($e3$).
-- **Disparity Tracking:** Calculates intermediate disparity (`rd_mid`) between 6b and 4b blocks, updating final running disparity (`rd_out`) on every valid clock cycle.
-- **Data Symbol Support:** Covers all 256 standard data bytes ($D0.0$ to $D31.7$).
-- **Supported Control Symbols (12 K-Codes):**
-  - $K28.0$ (`0x1C` - SKP)
-  - $K28.1$ (`0x3C`)
-  - $K28.2$ (`0x5C`)
-  - $K28.3$ (`0x7C`)
-  - $K28.4$ (`0x9C`)
-  - $K28.5$ (`0xBC` - COMMA)
-  - $K28.6$ (`0xDC`)
-  - $K28.7$ (`0xFC`)
-  - $K23.7$ (`0xF7`)
-  - $K27.7$ (`0xFB`)
-  - $K29.7$ (`0xFD`)
-  - $K30.7$ (`0xFE`)
-
----
-
-## Verification Results
-
-The design was verified using AMD Vivado 2024.2 `xsim` via the self-checking testbench (`tb/tb_phy_tx.v`). The verification suite includes automated reference models for scrambling, encoding, and running disparity.
-
-### Measured Coverage & Summary Metrics
-- **Total Transactions Driven:** 1,347
-- **Data Byte Coverage:** **256 / 256 (100.0%)**
-- **Supported K-Code Coverage:** **12 / 12 (100.0%)**
-- **Running Disparity Transitions ($RD- \to RD+$):** 454
-- **Running Disparity Transitions ($RD+ \to RD-$):** 454
-- **Data $\to$ Data Transitions:** 1,125
-- **Data $\to$ Control Transitions:** 94
-- **Control $\to$ Data Transitions:** 94
-- **Control $\to$ Control Transitions:** 34
-- **Idle Cycles Exercised:** 399
-- **Reset Scenarios:** 2
-- **Scoreboard Mismatches:** **0**
+## 4. Repository Structure
 
 ```
-=========================================================================
-FINAL TX VERIFICATION RESULT: PASS
-=========================================================================
-```
-
----
-
-## Synthesis Results
-
-Synthesized using AMD Vivado 2024.2 targeting the Xilinx Zynq-7000 SoC (`xc7z020clg484-1` / Avnet ZedBoard):
-
-| Resource | Utilization | Available | Utilization % |
-| :--- | :--- | :--- | :--- |
-| **Slice LUTs** | **73** | 53,200 | **0.14%** |
-| **Slice Registers** | **38** | 106,400 | **0.04%** |
-| **Design Rule Violations** | **0 Errors, 0 Critical Warnings, 0 Latches** | — | **PASS** |
-
----
-
-## Project Directory Structure
-
-```
-usb3-tx-phy/
+usb3-digital-phy/
+├── README.md                   # Main project documentation
+├── LICENSE                     # MIT License
+├── .gitignore                  # Git ignore rules for EDA tools
 │
-├── rtl/
-│   ├── phy_tx_top.v        # Top-level TX PHY module
-│   ├── scrambler_byte.v    # PRBS-16 LFSR byte scrambler
-│   └── encoder_8b10b.v     # 8b/10b encoder & running disparity tracker
+├── rtl/                        # Synthesizable Verilog-2001 Source Files
+│   ├── phy_tx_top.v            # Top-level TX PHY datapath module
+│   ├── scrambler_byte.v        # PRBS-16 LFSR byte scrambler
+│   ├── encoder_8b10b.v         # 8b/10b encoder & disparity tracker
+│   ├── phy_rx_top.v            # Top-level RX PHY datapath module
+│   ├── decoder_10b8b.v         # 8b/10b decoder & error checker
+│   ├── descrambler_byte.v      # PRBS-16 LFSR byte descrambler
+│   └── zedboard_phy_top.v      # FPGA top-level wrapper with demonstration logic
 │
-├── tb/
-│   └── tb_phy_tx.v         # Self-checking verification testbench
+├── tb/                         # Self-Checking Verification Testbenches
+│   ├── tb_phy_tx.v             # Comprehensive TX verification suite
+│   ├── tb_phy_rx.v             # RX functional & unit test suite
+│   └── tb_phy_loopback.v       # Integrated end-to-end TX->RX loopback regression
 │
-├── docs/
-│   ├── TX_INTERFACE_SPEC.md # Hardware interface specification
-│   ├── schematic/          # Generated module schematics
-│   └── analysis/           # Synthesis area & power reports
+├── docs/                       # Architecture & Interface Documentation
+│   ├── TX_INTERFACE_SPEC.md     # TX datapath specification & pipeline contracts
+│   ├── RX_INTERFACE_SPEC.md     # RX datapath specification & pipeline contracts
+│   ├── RX_ARCHITECTURE.md       # RX microarchitecture design document
+│   └── FPGA_IMPLEMENTATION.md   # FPGA implementation architecture document
 │
-├── results/
-│   ├── simulation/
-│   │   └── TX_VERIFICATION_REPORT.md # Comprehensive verification report
-│   └── synthesis/
-│       └── TX_SYNTHESIS_REPORT.md    # Synthesis resource utilization report
+├── constraints/                # Xilinx XDC Board Constraints
+│   └── zedboard_phy.xdc        # Avnet ZedBoard pin & clock constraints
 │
-├── README.md               # Project documentation
-└── .gitignore              # EDA tool & workspace ignore file
+├── scripts/                    # Automation Scripts
+│   └── build_fpga.tcl          # Reproducible Vivado build script (Synth -> Bitstream)
+│
+└── results/                    # Verification Logs, Schematics & Figures
+    ├── simulation/             # Verified xsim loopback regression output
+    │   └── xsim_loopback_summary.txt
+    ├── schematics/             # Vivado RTL schematics (PDF & SVG)
+    │   ├── SCHEMATICS_INDEX.txt
+    │   ├── tx/
+    │   ├── rx/
+    │   ├── system/
+    │   └── fpga/
+    └── figures/                # Analysis plots, schematics & waveforms
+        ├── plots/
+        ├── schematics/
+        └── waveforms/
+
+archive/                        # Chronological Earlier Coursework Prototypes
+├── 01_scrambler_prototype/     # Initial PRBS-16 LFSR prototypes & schematic
+├── 02_tx_coursework_dsd/       # Early TX-only 8b/10b + scrambler modules
+└── 03_tx_zedboard_v1/          # Initial ZedBoard TX-only wrapper & XDC
+
+> *Note: Generated FPGA implementation outputs (`results/fpga/*.txt`, `*.bit`) are produced locally by running `scripts/build_fpga.tcl` and excluded from Git tracking via `.gitignore`.*
 ```
 
 ---
 
-## Project Status
+## 5. How to Run Verification Simulations
 
+The testbenches can be executed using AMD Vivado Simulator (`xvlog`, `xelab`, `xsim`) from the command line:
+
+### Run End-to-End TX $\to$ RX Loopback Regression:
+```powershell
+xvlog tb/tb_phy_loopback.v rtl/decoder_10b8b.v rtl/descrambler_byte.v rtl/phy_rx_top.v rtl/scrambler_byte.v rtl/encoder_8b10b.v rtl/phy_tx_top.v
+xelab tb_phy_loopback -s tb_phy_loopback_sim
+xsim tb_phy_loopback_sim -R
 ```
-TX DIGITAL DATAPATH: COMPLETE
-TX VERIFICATION: PASSED
-TX SYNTHESIS: PASSED
+
+### Run TX Verification Suite:
+```powershell
+xvlog tb/tb_phy_tx.v rtl/scrambler_byte.v rtl/encoder_8b10b.v rtl/phy_tx_top.v
+xelab tb_phy_tx -s tb_phy_tx_sim
+xsim tb_phy_tx_sim -R
 ```
+
+### Run RX Verification Suite:
+```powershell
+xvlog tb/tb_phy_rx.v rtl/decoder_10b8b.v rtl/descrambler_byte.v rtl/phy_rx_top.v rtl/scrambler_byte.v rtl/encoder_8b10b.v rtl/phy_tx_top.v
+xelab tb_phy_rx -s tb_phy_rx_sim
+xsim tb_phy_rx_sim -R
+```
+
+---
+
+## 6. How to Reproduce FPGA Implementation
+
+To run the complete FPGA build flow (synthesis, opt, place, route, timing/power reports, and bitstream generation) targeting the Avnet ZedBoard (`xc7z020clg484-1`):
+
+```powershell
+vivado -mode batch -source scripts/build_fpga.tcl
+```
+
+All implementation logs, timing summaries, power reports, and the output bitstream will be written to `results/fpga/`.
+
+---
+
+## 7. License
+
+This project is open-source under the [MIT License](LICENSE).
+
+---
+
+## Author
+
+- **Navneeth** ([@Navneeth09](https://github.com/Navneeth09)) — RTL Design & Verification Engineer

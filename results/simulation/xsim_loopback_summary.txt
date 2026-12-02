@@ -1,0 +1,69 @@
+#-----------------------------------------------------------
+# xsim v2024.2 (64-bit)
+# SW Build 5239630 on Fri Nov 08 22:35:27 MST 2024
+# IP Build 5239520 on Sun Nov 10 16:12:51 MST 2024
+# SharedData Build 5239561 on Fri Nov 08 14:39:27 MST 2024
+# Start of session at: Wed Aug 26 14:49:28 2026
+# Process ID         : 10372
+# Command line       : xsim.exe -mode tcl -source {xsim.dir/tb_phy_loopback_sim/xsim_script.tcl}
+# Running On         : Navneeth
+# Platform           : Windows Server 2016 or Windows 10
+# Operating System   : 26200
+# Processor Detail   : AMD Ryzen 7 6800H with Radeon Graphics         
+# CPU Frequency      : 3194 MHz
+# CPU Physical cores : 8
+# CPU Logical cores  : 16
+# Host memory        : 16387 MB
+# Swap memory        : 16642 MB
+# Total Virtual      : 33030 MB
+# Available Virtual  : 16074 MB
+#-----------------------------------------------------------
+source xsim.dir/tb_phy_loopback_sim/xsim_script.tcl
+# xsim {tb_phy_loopback_sim} -autoloadwcfg -runall
+Time resolution is 1 ps
+run -all
+=========================================================================
+USB 3.0 PHY Phase 4 Comprehensive End-to-End Regression Suite
+=========================================================================
+[Test Suite 1] Initial Reset & Initialization Verification — PASS
+[Test Suite A] Exhaustive 256/256 Data Byte Recovery Test
+[Test Suite B] All 12 Supported Control Characters Verification
+[Test Suite C, D, E] Mode Transitions, Disparity Stress & Idle Gaps
+[Test Suite F] Mid-Stream Reset & Recovery
+[Test Suite H & I] Invalid Symbol & Disparity Error Injection
+  -> Injected Invalid Symbol (10'b1111111111) detected cleanly (decode_error=1)
+  -> Injected Disparity Violation (10'b1001111011) detected cleanly (disparity_error=1)
+[Test Suite J] 1000+ Randomized Transaction Stream
+
+=========================================================================
+         USB 3.0 PHY PHASE 4 REGRESSION SUMMARY REPORT
+=========================================================================
+Total Transactions Driven      : 1331
+Scoreboard Matches             : 1328
+Scoreboard Mismatches          : 0
+Data Byte Coverage             : 256 / 256 (100.0%)
+Supported K-Code Coverage      : 12 / 12 (100.0%)
+RD Transitions (RD- -> RD+)    : 451
+RD Transitions (RD+ -> RD-)    : 450
+Mode Transitions:
+  -> Data  to Data             : 1144
+  -> Data  to Control          : 78
+  -> Control to Data           : 78
+  -> Control to Control        : 31
+Idle Cycles Exercised          : 460
+Reset Scenarios Exercised      : 3
+Injected Decode Errors         : 1
+Injected Disparity Errors      : 1
+Unexpected Decode Errors       : 0
+Unexpected Disparity Errors    : 0
+TX Pipeline Latency            : 2 clock cycles
+RX Pipeline Latency            : 2 clock cycles
+End-to-End TX -> RX Latency    : EXACTLY 4 clock cycles
+=========================================================================
+
+=========================================================================
+FINAL TX->RX DIGITAL PHY VERIFICATION RESULT: PASS
+=========================================================================
+
+exit
+INFO: [Common 17-206] Exiting xsim at Wed Aug 26 14:49:38 2026...

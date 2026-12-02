@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg viewBox="0 0 1100 340"
+     preserveAspectRatio="xMidYMid meet"
+     version="1.1"
+     baseProfile="full"
+     xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink"
+     xmlns:ev="http://www.w3.org/2001/xml-events"
+     xml:space="preserve">
+<title>phy_rx_top</title>
+<desc>Nlview schematic (SVG)</desc>
+<clipPath id="clippingbbox">
+<rect x="0" y="0" width="1100" height="340" />
+</clipPath>
+<g stroke="#19b400"
+   stroke-width="1"
+   stroke-linecap="butt"
+   stroke-linejoin="miter"
+   stroke-miterlimit="4"
+   stroke-dasharray="none"
+   stroke-dashoffset="0"
+   fill="none"
+   font-family="Helvetica"
+   font-style="normal"
+   font-size="12"
+   writing-mode="lr-tb"
+   cursor="crosshair"
+   clip-path="url(#clippingbbox)">
+<path d="M0 0h1100v341h-1100z" stroke="none" fill="white" />
+<g stroke="black">
+<path d="M184 20l-7 7h-14v-14h14z" />
+<text x="159" y="20" fill="black" stroke-width="0" text-anchor="end" dy="4.4">rst_n</text>
+<path d="M184 50l-7 7h-14v-14h14z" />
+<text x="159" y="50" fill="black" stroke-width="0" text-anchor="end" dy="4.4">clk</text>
+<path d="M184 80l-7 7h-14v-14h14z" />
+<text x="159" y="80" fill="black" stroke-width="0" text-anchor="end" dy="4.4">com</text>
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M184 200l-7 7h-14v-14h14z" />
+<text x="159" y="200" fill="black" stroke-width="0" text-anchor="end" dy="4.4">encoded_symbol[9:0]</text>
+</g>
+<g stroke="black">
+<path d="M184 230l-7 7h-14v-14h14z" />
+<text x="159" y="230" fill="black" stroke-width="0" text-anchor="end" dy="4.4">encoded_valid</text>
+<path d="M324 40h60v60h-60z" stroke="none" fill="#ffffcc" />
+<path d="M324 40h60v60h-60z" />
+<path d="M324 63l7 -3l-7 -3" />
+<text x="354" y="38" fill="black" stroke-width="0" dy="-1.6">com_reg_reg</text>
+<text x="354" y="102" fill="black" stroke-width="0" text-anchor="middle" dy="9.6">RTL_REG_ASYNC</text>
+<path d="M314 60h10" />
+<text x="333" y="60" fill="black" stroke-width="0" font-size="10" dy="3.66667">C</text>
+<circle cx="344" cy="37" r="3" />
+<path d="M344 30v4" />
+<text x="341" y="42" fill="black" stroke-width="0" font-size="10" dy="8">CLR</text>
+<path d="M314 80h10" />
+<text x="326" y="80" fill="black" stroke-width="0" font-size="10" dy="3.66667">D</text>
+<path d="M394 70h-10" />
+<text x="382" y="70" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="3.66667">Q</text>
+<path d="M324 158h60v142h-60z" stroke="none" fill="#dfebf8" />
+<path d="M324 158h60v142h-60z" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M335 163v12" />
+<path d="M329 169h12" />
+</g>
+<g stroke="black">
+<path d="M327 161h16v16h-16z" />
+<text x="354" y="156" fill="black" stroke-width="0" text-anchor="middle" dy="-1.6">u_decoder</text>
+<text x="354" y="302" fill="black" stroke-width="0" text-anchor="middle" dy="9.6">decoder_10b8b</text>
+<path d="M314 190h10" />
+<text x="322" y="189" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="-1.33333">clk</text>
+<path d="M394 190h-10" />
+<text x="386" y="189" fill="black" stroke-width="0" font-size="10" dy="-1.33333">decode_err</text>
+<path d="M394 210h-10" />
+<text x="386" y="209" fill="black" stroke-width="0" font-size="10" dy="-1.33333">disp_err</text>
+<path d="M394 250h-10" />
+<text x="386" y="249" fill="black" stroke-width="0" font-size="10" dy="-1.33333">dout_valid</text>
+<path d="M314 230h10" />
+<text x="322" y="229" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="-1.33333">in_valid</text>
+<path d="M394 270h-10" />
+<text x="386" y="269" fill="black" stroke-width="0" font-size="10" dy="-1.33333">is_k</text>
+<path d="M314 250h10" />
+<text x="322" y="249" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="-1.33333">rd_in</text>
+<path d="M394 290h-10" />
+<text x="386" y="289" fill="black" stroke-width="0" font-size="10" dy="-1.33333">rd_out</text>
+<path d="M314 270h10" />
+<text x="322" y="269" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="-1.33333">rst_n</text>
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M314 210h10" />
+<text x="322" y="209" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="-1.33333">din[9:0]</text>
+<path d="M394 230h-10" />
+<text x="386" y="229" fill="black" stroke-width="0" font-size="10" dy="-1.33333">dout[7:0]</text>
+</g>
+<g stroke="black">
+<path d="M334 190h-10" />
+<path d="M374 190h10" />
+<path d="M374 210h10" />
+<path d="M374 250h10" />
+<path d="M334 230h-10" />
+<path d="M374 270h10" />
+<path d="M334 250h-10" />
+<path d="M374 290h10" />
+<path d="M334 270h-10" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M334 210h-10" />
+<path d="M374 230h10" />
+<path d="M714 98h60v182h-60z" stroke="none" fill="#dfebf8" />
+</g>
+<g stroke="black">
+<path d="M714 98h60v182h-60z" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M725 103v12" />
+<path d="M719 109h12" />
+</g>
+<g stroke="black">
+<path d="M717 101h16v16h-16z" />
+<text x="744" y="96" fill="black" stroke-width="0" text-anchor="middle" dy="-1.6">u_descrambler</text>
+<text x="744" y="282" fill="black" stroke-width="0" text-anchor="middle" dy="9.6">descrambler_byte</text>
+<path d="M704 130h10" />
+<text x="712" y="129" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="-1.33333">clk</text>
+<path d="M704 150h10" />
+<text x="712" y="149" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="-1.33333">com</text>
+<path d="M704 190h10" />
+<text x="712" y="189" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="-1.33333">data_valid</text>
+<path d="M704 210h10" />
+<text x="712" y="209" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="-1.33333">decode_err_in</text>
+<path d="M784 170h-10" />
+<text x="776" y="169" fill="black" stroke-width="0" font-size="10" dy="-1.33333">decode_err_out</text>
+<path d="M704 230h10" />
+<text x="712" y="229" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="-1.33333">disp_err_in</text>
+<path d="M784 190h-10" />
+<text x="776" y="189" fill="black" stroke-width="0" font-size="10" dy="-1.33333">disp_err_out</text>
+<path d="M704 250h10" />
+<text x="712" y="249" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="-1.33333">is_control</text>
+<path d="M784 210h-10" />
+<text x="776" y="209" fill="black" stroke-width="0" font-size="10" dy="-1.33333">is_control_out</text>
+<path d="M704 270h10" />
+<text x="712" y="269" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="-1.33333">rst_n</text>
+<path d="M784 230h-10" />
+<text x="776" y="229" fill="black" stroke-width="0" font-size="10" dy="-1.33333">valid_out</text>
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M704 170h10" />
+<text x="712" y="169" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="-1.33333">data_in[7:0]</text>
+<path d="M784 150h-10" />
+<text x="776" y="149" fill="black" stroke-width="0" font-size="10" dy="-1.33333">data_out[7:0]</text>
+</g>
+<g stroke="black">
+<path d="M724 130h-10" />
+<path d="M724 150h-10" />
+<path d="M724 190h-10" />
+<path d="M724 210h-10" />
+<path d="M764 170h10" />
+<path d="M724 230h-10" />
+<path d="M764 190h10" />
+<path d="M724 250h-10" />
+<path d="M764 210h10" />
+<path d="M724 270h-10" />
+<path d="M764 230h10" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M724 170h-10" />
+<path d="M764 150h10" />
+<path d="M934 130v-7h14l7 7l-7 7h-14z" />
+<text x="959" y="130" fill="black" stroke-width="0" dy="4.4">decoded_byte[7:0]</text>
+</g>
+<g stroke="black">
+<path d="M934 160v-7h14l7 7l-7 7h-14z" />
+<text x="959" y="160" fill="black" stroke-width="0" dy="4.4">decode_error</text>
+<path d="M934 190v-7h14l7 7l-7 7h-14z" />
+<text x="959" y="190" fill="black" stroke-width="0" dy="4.4">disparity_error</text>
+<path d="M934 220v-7h14l7 7l-7 7h-14z" />
+<text x="959" y="220" fill="black" stroke-width="0" dy="4.4">is_control</text>
+<path d="M934 250v-7h14l7 7l-7 7h-14z" />
+<text x="959" y="250" fill="black" stroke-width="0" dy="4.4">decoded_valid</text>
+</g>
+<g stroke="green" stroke-width="3">
+<path d="M394 230h90v-60h220" />
+<path d="M784 150h110v-20h40" />
+<path d="M184 200h20v10h110" />
+</g>
+<g>
+<path d="M184 50h60v140h70" />
+<path d="M244 60h70" />
+<path d="M244 130h460" />
+<path d="M242 58h5v5h-5z" stroke="none" fill="#19b400" />
+<path d="M242 128h5v5h-5z" stroke="none" fill="#19b400" />
+<path d="M184 80h130" />
+<path d="M394 70h210v80h100" />
+<path d="M394 190h130v20h180" />
+<path d="M394 210h110v20h200" />
+<path d="M394 270h170v-20h140" />
+<path d="M314 250h-70v80h240v-40h-90" />
+<path d="M394 250h150v-60h160" />
+<path d="M784 170h130v-10h20" />
+<path d="M784 230h110v20h40" />
+<path d="M784 190h150" />
+<path d="M184 230h130" />
+<path d="M784 210h130v10h20" />
+<path d="M314 270h-90v-260h360v260h120" />
+<path d="M342 8h5v5h-5z" stroke="none" fill="#19b400" />
+<path d="M344 10v20" />
+<path d="M184 20h40" />
+<path d="M222 18h5v5h-5z" stroke="none" fill="#19b400" />
+</g>
+</g>
+</svg>

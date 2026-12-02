@@ -5,26 +5,32 @@ xsim.dir/
 .gen/
 .hw/
 .ip_user_files/
+*.runs/
+*.sim/
 vivado_project/
+Files/
 
-# Logs & Journal Files
+# Logs, Bitstreams, Checkpoints & Journal Files
 *.log
 *.jou
 *.pb
 *.str
 *.backup.log
 *.backup.jou
+*.bit
+*.dcp
+clockInfo.txt
 
 # Simulator Output & Waveforms
 *.vcd
 *.wdb
 *.wcfg.bak
 
-# Compilation Artifacts
-xsim.dir/
+# Compilation & Scratch Artifacts
 xelab.pb
 xvlog.pb
 xvhdl.pb
+synth_*.tcl
 
 # OS & Editor Files
 .DS_Store

@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg viewBox="0 0 906 228"
+     preserveAspectRatio="xMidYMid meet"
+     version="1.1"
+     baseProfile="full"
+     xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink"
+     xmlns:ev="http://www.w3.org/2001/xml-events"
+     xml:space="preserve">
+<title>phy_tx_top</title>
+<desc>Nlview schematic (SVG)</desc>
+<clipPath id="clippingbbox">
+<rect x="0" y="0" width="906" height="228" />
+</clipPath>
+<g stroke="#19b400"
+   stroke-width="1"
+   stroke-linecap="butt"
+   stroke-linejoin="miter"
+   stroke-miterlimit="4"
+   stroke-dasharray="none"
+   stroke-dashoffset="0"
+   fill="none"
+   font-family="Helvetica"
+   font-style="normal"
+   font-size="12"
+   writing-mode="lr-tb"
+   cursor="crosshair"
+   clip-path="url(#clippingbbox)">
+<path d="M0 0h906v229h-906z" stroke="none" fill="white" />
+<g stroke="black">
+<path d="M122 18l-7 7h-14v-14h14z" />
+<text x="97" y="18" fill="black" stroke-width="0" text-anchor="end" dy="4.4">clk</text>
+<path d="M122 78l-7 7h-14v-14h14z" />
+<text x="97" y="78" fill="black" stroke-width="0" text-anchor="end" dy="4.4">com</text>
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M122 108l-7 7h-14v-14h14z" />
+<text x="97" y="108" fill="black" stroke-width="0" text-anchor="end" dy="4.4">data_in[7:0]</text>
+</g>
+<g stroke="black">
+<path d="M122 138l-7 7h-14v-14h14z" />
+<text x="97" y="138" fill="black" stroke-width="0" text-anchor="end" dy="4.4">data_valid</text>
+<path d="M122 168l-7 7h-14v-14h14z" />
+<text x="97" y="168" fill="black" stroke-width="0" text-anchor="end" dy="4.4">is_control</text>
+<path d="M122 198l-7 7h-14v-14h14z" />
+<text x="97" y="198" fill="black" stroke-width="0" text-anchor="end" dy="4.4">rst_n</text>
+<path d="M282 46h60v142h-60z" stroke="none" fill="#dfebf8" />
+<path d="M282 46h60v142h-60z" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M293 51v12" />
+<path d="M287 57h12" />
+</g>
+<g stroke="black">
+<path d="M285 49h16v16h-16z" />
+<text x="312" y="44" fill="black" stroke-width="0" text-anchor="middle" dy="-1.6">u_scrambler</text>
+<text x="312" y="190" fill="black" stroke-width="0" text-anchor="middle" dy="9.6">scrambler_byte</text>
+<path d="M272 78h10" />
+<text x="280" y="77" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="-1.33333">clk</text>
+<path d="M272 98h10" />
+<text x="280" y="97" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="-1.33333">com</text>
+<path d="M272 138h10" />
+<text x="280" y="137" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="-1.33333">data_valid</text>
+<path d="M272 158h10" />
+<text x="280" y="157" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="-1.33333">is_control</text>
+<path d="M352 118h-10" />
+<text x="344" y="117" fill="black" stroke-width="0" font-size="10" dy="-1.33333">is_control_out</text>
+<path d="M272 178h10" />
+<text x="280" y="177" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="-1.33333">rst_n</text>
+<path d="M352 138h-10" />
+<text x="344" y="137" fill="black" stroke-width="0" font-size="10" dy="-1.33333">valid_out</text>
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M272 118h10" />
+<text x="280" y="117" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="-1.33333">data_in[7:0]</text>
+<path d="M352 98h-10" />
+<text x="344" y="97" fill="black" stroke-width="0" font-size="10" dy="-1.33333">data_out[7:0]</text>
+</g>
+<g stroke="black">
+<path d="M292 78h-10" />
+<path d="M292 98h-10" />
+<path d="M292 138h-10" />
+<path d="M292 158h-10" />
+<path d="M332 118h10" />
+<path d="M292 178h-10" />
+<path d="M332 138h10" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M292 118h-10" />
+<path d="M332 98h10" />
+<path d="M552 46h60v122h-60z" stroke="none" fill="#dfebf8" />
+</g>
+<g stroke="black">
+<path d="M552 46h60v122h-60z" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M563 51v12" />
+<path d="M557 57h12" />
+</g>
+<g stroke="black">
+<path d="M555 49h16v16h-16z" />
+<text x="582" y="44" fill="black" stroke-width="0" text-anchor="middle" dy="-1.6">u_encoder</text>
+<text x="582" y="170" fill="black" stroke-width="0" text-anchor="middle" dy="9.6">encoder_8b10b</text>
+<path d="M542 78h10" />
+<text x="550" y="77" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="-1.33333">clk</text>
+<path d="M622 118h-10" />
+<text x="614" y="117" fill="black" stroke-width="0" font-size="10" dy="-1.33333">dout_valid</text>
+<path d="M542 118h10" />
+<text x="550" y="117" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="-1.33333">in_k</text>
+<path d="M542 138h10" />
+<text x="550" y="137" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="-1.33333">in_valid</text>
+<path d="M622 138h-10" />
+<text x="614" y="137" fill="black" stroke-width="0" font-size="10" dy="-1.33333">rd_out</text>
+<path d="M542 158h10" />
+<text x="550" y="157" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="-1.33333">rst_n</text>
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M542 98h10" />
+<text x="550" y="97" fill="black" stroke-width="0" font-size="10" text-anchor="end" dy="-1.33333">din[7:0]</text>
+<path d="M622 98h-10" />
+<text x="614" y="97" fill="black" stroke-width="0" font-size="10" dy="-1.33333">dout[9:0]</text>
+</g>
+<g stroke="black">
+<path d="M562 78h-10" />
+<path d="M602 118h10" />
+<path d="M562 118h-10" />
+<path d="M562 138h-10" />
+<path d="M602 138h10" />
+<path d="M562 158h-10" />
+</g>
+<g stroke="black" stroke-width="3">
+<path d="M562 98h-10" />
+<path d="M602 98h10" />
+<path d="M722 18v-7h14l7 7l-7 7h-14z" />
+<text x="747" y="18" fill="black" stroke-width="0" dy="4.4">scrambled_byte[7:0]</text>
+<path d="M722 88v-7h14l7 7l-7 7h-14z" />
+<text x="747" y="88" fill="black" stroke-width="0" dy="4.4">encoded_symbol[9:0]</text>
+</g>
+<g stroke="black">
+<path d="M722 118v-7h14l7 7l-7 7h-14z" />
+<text x="747" y="118" fill="black" stroke-width="0" dy="4.4">encoded_valid</text>
+<path d="M722 148v-7h14l7 7l-7 7h-14z" />
+<text x="747" y="148" fill="black" stroke-width="0" dy="4.4">rd_out</text>
+<path d="M722 198v-7h14l7 7l-7 7h-14z" />
+<text x="747" y="198" fill="black" stroke-width="0" dy="4.4">scrambled_valid</text>
+</g>
+<g stroke="green" stroke-width="3">
+<path d="M122 108h20v10h130" />
+<path d="M622 98h80v-10h20" />
+<path d="M542 98h-70v-80h250" />
+<path d="M352 98h120" />
+<path d="M469 95h7v7h-7z" stroke="none" fill="green" />
+</g>
+<g>
+<path d="M122 18h60v60h90" />
+<path d="M182 18h270v60h90" />
+<path d="M180 16h5v5h-5z" stroke="none" fill="#19b400" />
+<path d="M122 78h40v20h110" />
+<path d="M122 138h150" />
+<path d="M622 118h100" />
+<path d="M122 168h20v-10h130" />
+<path d="M622 138h80v10h20" />
+<path d="M272 178h-90v40h290v-60h70" />
+<path d="M122 198h60" />
+<path d="M180 196h5v5h-5z" stroke="none" fill="#19b400" />
+<path d="M352 118h190" />
+<path d="M352 138h100v60h270" />
+<path d="M452 138h90" />
+<path d="M450 136h5v5h-5z" stroke="none" fill="#19b400" />
+</g>
+</g>
+</svg>
