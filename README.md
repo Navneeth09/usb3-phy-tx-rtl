@@ -177,4 +177,4 @@ This project is open-source under the [MIT License](LICENSE).
 
 ## Author
 
-- **Navneeth** ([@Navneeth09](https://github.com/Navneeth09)) — RTL Design & Verification Engineer
+- **Navneeth** ([@Navneeth09](https://github.com/Navneeth09))
