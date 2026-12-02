@@ -8,7 +8,8 @@ module encoder_8b10b (
     input  wire        in_k,
     output reg  [9:0]  dout,
     output reg         dout_valid,
-    output reg         rd_out
+    output reg         rd_out,
+    output reg         invalid_k_err
 );
 
     reg current_rd; // 0 = RD-, 1 = RD+
@@ -137,6 +138,11 @@ module encoder_8b10b (
         end
     end
 
+    // Valid 8b/10b K-codes: K28.0..K28.7, K23.7, K27.7, K29.7, K30.7
+    wire valid_k_code = (e5 == 5'd28) ||
+                        ((e5 == 5'd23 || e5 == 5'd27 || e5 == 5'd29 || e5 == 5'd30) && (e3 == 3'd7));
+    wire comb_invalid_k = in_k && !valid_k_code;
+
     // Next Running Disparity calculation
     wire [9:0] full_code = {code6, code4};
     integer disp_val;
@@ -154,18 +160,29 @@ module encoder_8b10b (
     // Sequential output logic
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
-            dout       <= 10'd0;
-            dout_valid <= 1'b0;
-            current_rd <= 1'b0; // Start at RD-
-            rd_out     <= 1'b0;
+            dout          <= 10'd0;
+            dout_valid    <= 1'b0;
+            current_rd    <= 1'b0; // Start at RD-
+            rd_out        <= 1'b0;
+            invalid_k_err <= 1'b0;
         end else begin
-            dout_valid <= in_valid;
             if (in_valid) begin
-                dout       <= full_code;
-                current_rd <= next_rd;
-                rd_out     <= next_rd;
+                if (comb_invalid_k) begin
+                    dout          <= 10'd0;
+                    dout_valid    <= 1'b0;
+                    invalid_k_err <= 1'b1;
+                    // Hold current_rd / rd_out unchanged on invalid K-code
+                end else begin
+                    dout          <= full_code;
+                    dout_valid    <= 1'b1;
+                    current_rd    <= next_rd;
+                    rd_out        <= next_rd;
+                    invalid_k_err <= 1'b0;
+                end
             end else begin
-                dout <= 10'd0;
+                dout          <= 10'd0;
+                dout_valid    <= 1'b0;
+                invalid_k_err <= 1'b0;
             end
         end
     end

@@ -12,7 +12,8 @@ module phy_tx_top (
     output wire        scrambled_valid,
     output wire [9:0]  encoded_symbol,
     output wire        encoded_valid,
-    output wire        rd_out
+    output wire        rd_out,
+    output wire        invalid_k_err
 );
 
     wire [7:0] scr_byte;
@@ -42,7 +43,8 @@ module phy_tx_top (
         .in_k(scr_is_control),
         .dout(encoded_symbol),
         .dout_valid(encoded_valid),
-        .rd_out(rd_out)
+        .rd_out(rd_out),
+        .invalid_k_err(invalid_k_err)
     );
 
 endmodule

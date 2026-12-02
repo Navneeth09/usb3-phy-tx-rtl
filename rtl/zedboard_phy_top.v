@@ -7,7 +7,9 @@
 // Target Part: xc7z020clg484-1
 // ============================================================================
 
-module zedboard_phy_top (
+module zedboard_phy_top #(
+    parameter integer AUTO_TIMER_MAX = 24'd9_999_999
+) (
     // Clock & Active-Low Reset
     input  wire        clk_100mhz,
     input  wire        ext_rst_n,
@@ -22,7 +24,7 @@ module zedboard_phy_top (
     output reg  [4:0]  led_recovered_byte, // LD0..LD4 (Recovered byte bits [4:0])
     output reg         led_valid,          // LD5 (Decoded Valid flag)
     output reg         led_match,          // LD6 (Payload & Control Match)
-    output reg         led_error           // LD7 (Decode or Disparity Error)
+    output reg         led_error           // LD7 (Decode, Disparity, or Invalid-K Error)
 );
 
     // ------------------------------------------------------------------------
@@ -41,18 +43,24 @@ module zedboard_phy_top (
     wire sys_rst_n = rst_sync_1;
 
     // ------------------------------------------------------------------------
-    // 2. Button Synchronizer & One-Shot Pulse Generator
+    // 2. Input Synchronizers & One-Shot Button Pulse Generator
     // ------------------------------------------------------------------------
-    reg btn_sync_0, btn_sync_1, btn_sync_2;
+    reg       btn_sync_0,  btn_sync_1,  btn_sync_2;
+    reg       ctrl_sync_0, ctrl_sync_1;
+    reg       auto_sync_0, auto_sync_1;
+    reg [7:0] sw_sync_0,   sw_sync_1;
+
     always @(posedge clk_100mhz or negedge sys_rst_n) begin
         if (!sys_rst_n) begin
-            btn_sync_0 <= 1'b0;
-            btn_sync_1 <= 1'b0;
-            btn_sync_2 <= 1'b0;
+            btn_sync_0  <= 1'b0;  btn_sync_1  <= 1'b0;  btn_sync_2  <= 1'b0;
+            ctrl_sync_0 <= 1'b0;  ctrl_sync_1 <= 1'b0;
+            auto_sync_0 <= 1'b0;  auto_sync_1 <= 1'b0;
+            sw_sync_0   <= 8'h00; sw_sync_1   <= 8'h00;
         end else begin
-            btn_sync_0 <= btn_send;
-            btn_sync_1 <= btn_sync_0;
-            btn_sync_2 <= btn_sync_1;
+            btn_sync_0  <= btn_send;     btn_sync_1  <= btn_sync_0;  btn_sync_2 <= btn_sync_1;
+            ctrl_sync_0 <= btn_control;  ctrl_sync_1 <= ctrl_sync_0;
+            auto_sync_0 <= sw_auto_mode; auto_sync_1 <= auto_sync_0;
+            sw_sync_0   <= sw_data_in;   sw_sync_1   <= sw_sync_0;
         end
     end
     wire btn_pulse = (btn_sync_1 && !btn_sync_2);
@@ -70,7 +78,7 @@ module zedboard_phy_top (
             auto_counter <= 8'h00;
             auto_pulse   <= 1'b0;
         end else begin
-            if (auto_timer >= 24'd9_999_999) begin // 100MHz / 10M = 10Hz (0.1 second interval)
+            if (auto_timer >= AUTO_TIMER_MAX) begin // Default 100MHz / 10M = 10Hz
                 auto_timer   <= 24'd0;
                 auto_counter <= auto_counter + 1'b1;
                 auto_pulse   <= 1'b1;
@@ -81,10 +89,11 @@ module zedboard_phy_top (
         end
     end
 
-    // Mux Tx Inputs based on sw_auto_mode
-    wire [7:0] tx_data_in    = (sw_auto_mode) ? auto_counter : sw_data_in;
-    wire       tx_is_control = (sw_auto_mode) ? (auto_counter[3:0] == 4'hF) : btn_control;
-    wire       tx_data_valid = (sw_auto_mode) ? auto_pulse   : btn_pulse;
+    // Mux Tx Inputs based on sw_auto_mode; emit valid K28.5 (8'hBC) on every 16th word
+    wire       auto_is_k     = (auto_counter[3:0] == 4'hF);
+    wire [7:0] tx_data_in    = (auto_sync_1) ? (auto_is_k ? 8'hBC : auto_counter) : sw_sync_1;
+    wire       tx_is_control = (auto_sync_1) ? auto_is_k : ctrl_sync_1;
+    wire       tx_data_valid = (auto_sync_1) ? auto_pulse : btn_pulse;
 
     // ------------------------------------------------------------------------
     // 4. Instantiate Verified PHY TX Top Module
@@ -94,6 +103,7 @@ module zedboard_phy_top (
     wire [9:0] tx_encoded_symbol;
     wire       tx_encoded_valid;
     wire       tx_rd_out;
+    wire       tx_invalid_k_err;
 
     phy_tx_top u_tx (
         .clk(clk_100mhz),
@@ -106,7 +116,8 @@ module zedboard_phy_top (
         .scrambled_valid(tx_scrambled_valid),
         .encoded_symbol(tx_encoded_symbol),
         .encoded_valid(tx_encoded_valid),
-        .rd_out(tx_rd_out)
+        .rd_out(tx_rd_out),
+        .invalid_k_err(tx_invalid_k_err)
     );
 
     // ------------------------------------------------------------------------
@@ -139,9 +150,14 @@ module zedboard_phy_top (
 
     // ------------------------------------------------------------------------
     // 7. Output Display & Verification Registering (4-Cycle Pipeline Matching)
+    //    T0: u_tx samples tx_data_in, exp_*_pipe[0] captures tx_data_in
+    //    T1: exp_*_pipe[1] <= exp_*_pipe[0]
+    //    T2: exp_*_pipe[2] <= exp_*_pipe[1]
+    //    T3: exp_*_pipe[3] <= exp_*_pipe[2]; u_rx outputs rx_decoded_valid=1
+    //    T4: rx_decoded_byte matches exp_byte_pipe[3]
     // ------------------------------------------------------------------------
-    reg [7:0] exp_byte_pipe [0:4];
-    reg       exp_ctrl_pipe [0:4];
+    reg [7:0] exp_byte_pipe [0:3];
+    reg       exp_ctrl_pipe [0:3];
 
     always @(posedge clk_100mhz or negedge sys_rst_n) begin
         if (!sys_rst_n) begin
@@ -149,7 +165,6 @@ module zedboard_phy_top (
             exp_byte_pipe[1] <= 8'h00; exp_ctrl_pipe[1] <= 1'b0;
             exp_byte_pipe[2] <= 8'h00; exp_ctrl_pipe[2] <= 1'b0;
             exp_byte_pipe[3] <= 8'h00; exp_ctrl_pipe[3] <= 1'b0;
-            exp_byte_pipe[4] <= 8'h00; exp_ctrl_pipe[4] <= 1'b0;
         end else begin
             if (tx_data_valid) begin
                 exp_byte_pipe[0] <= tx_data_in;
@@ -158,7 +173,6 @@ module zedboard_phy_top (
             exp_byte_pipe[1] <= exp_byte_pipe[0]; exp_ctrl_pipe[1] <= exp_ctrl_pipe[0];
             exp_byte_pipe[2] <= exp_byte_pipe[1]; exp_ctrl_pipe[2] <= exp_ctrl_pipe[1];
             exp_byte_pipe[3] <= exp_byte_pipe[2]; exp_ctrl_pipe[3] <= exp_ctrl_pipe[2];
-            exp_byte_pipe[4] <= exp_byte_pipe[3]; exp_ctrl_pipe[4] <= exp_ctrl_pipe[3];
         end
     end
 
@@ -169,10 +183,14 @@ module zedboard_phy_top (
             led_match           <= 1'b0;
             led_error           <= 1'b0;
         end else begin
-            if (rx_decoded_valid) begin
+            if (tx_invalid_k_err) begin
+                led_valid <= 1'b0;
+                led_match <= 1'b0;
+                led_error <= 1'b1;
+            end else if (rx_decoded_valid) begin
                 led_recovered_byte  <= rx_decoded_byte[4:0];
                 led_valid           <= 1'b1;
-                led_match           <= (rx_decoded_byte == exp_byte_pipe[4]) && (rx_is_control == exp_ctrl_pipe[4]);
+                led_match           <= (rx_decoded_byte == exp_byte_pipe[3]) && (rx_is_control == exp_ctrl_pipe[3]);
                 led_error           <= rx_decode_error || rx_disparity_error;
             end
         end

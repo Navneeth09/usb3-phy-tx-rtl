@@ -18,6 +18,8 @@ module tb_phy_tx;
     wire [9:0]  encoded_symbol;
     wire        encoded_valid;
     wire        rd_out;
+    wire        invalid_k_err;
+    reg         scoreboard_en;
 
     // ------------------------------------------------------------------------
     // Clock Generation - 100MHz (10ns period)
@@ -41,7 +43,8 @@ module tb_phy_tx;
         .scrambled_valid(scrambled_valid),
         .encoded_symbol(encoded_symbol),
         .encoded_valid(encoded_valid),
-        .rd_out(rd_out)
+        .rd_out(rd_out),
+        .invalid_k_err(invalid_k_err)
     );
 
     // ------------------------------------------------------------------------
@@ -256,7 +259,7 @@ module tb_phy_tx;
             stage2_valid <= 0;
             ref_lfsr     <= 16'hFFFF;
             ref_rd       <= 1'b0;
-        end else begin
+        end else if (scoreboard_en) begin
             // ----------------------------------------------------------------
             // Check Stage 2 Output (Encoder / Top Output) at Cycle N+2
             // ----------------------------------------------------------------
@@ -414,6 +417,7 @@ module tb_phy_tx;
         reset_scenarios_cnt  = 0;
         total_transactions   = 0;
         errors               = 0;
+        scoreboard_en        = 1;
         prev_is_ctrl         = 0;
 
         for (i_cov = 0; i_cov < 256; i_cov = i_cov + 1)
@@ -563,6 +567,40 @@ module tb_phy_tx;
 
         // Drain pipeline
         send_idle(10);
+
+        // --------------------------------------------------------------------
+        // TEST 8: Invalid K-Code Error Detection (`invalid_k_err`)
+        // --------------------------------------------------------------------
+        $display("[Test Suite 8] Invalid K-Code Error Detection Test");
+        scoreboard_en = 0;
+        begin : inv_k_test
+            reg saved_rd;
+            reg [7:0] bad_k [0:3];
+            integer bk;
+            bad_k[0] = 8'h0F; // D15.0 with K=1 (old ZedBoard auto_counter bug)
+            bad_k[1] = 8'h17; // K23.0 (only K23.7 is valid)
+            bad_k[2] = 8'h3B; // K27.1 (only K27.7 is valid)
+            bad_k[3] = 8'hFF; // D31.7 with K=1
+            for (bk = 0; bk < 4; bk = bk + 1) begin
+                saved_rd = rd_out;
+                @(posedge clk);
+                data_in    <= bad_k[bk];
+                data_valid <= 1'b1;
+                is_control <= 1'b1;
+                com        <= 1'b1;
+                @(posedge clk);
+                data_valid <= 1'b0;
+                is_control <= 1'b0;
+                @(posedge clk);
+                #1;
+                if (invalid_k_err !== 1'b1 || encoded_valid !== 1'b0 || rd_out !== saved_rd) begin
+                    $display("ERROR [Invalid K 0x%h] invalid_k_err=%b encoded_valid=%b rd_out=%b (exp %b)",
+                             bad_k[bk], invalid_k_err, encoded_valid, rd_out, saved_rd);
+                    errors = errors + 1;
+                end
+            end
+        end
+        scoreboard_en = 1;
 
         // --------------------------------------------------------------------
         // Coverage Summary Reporting

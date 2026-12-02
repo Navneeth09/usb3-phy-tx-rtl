@@ -59,15 +59,17 @@ Synthesizable Verilog-2001 implementation and FPGA realization of a complete **U
 
 | Milestone / Task | Status | Tool / Target Device | Key Results & Metrics |
 | :--- | :--- | :--- | :--- |
-| **TX Simulation Verification** | **PASS** | AMD Vivado `xsim` | 1347 transactions, 256/256 data, 12/12 K-codes, 0 errors, 2-cycle latency. |
+| **TX Simulation Verification** | **PASS** | AMD Vivado `xsim` | 1347 transactions, 256/256 data, 12/12 K-codes, invalid-K detection, 0 errors, 2-cycle latency. |
 | **RX Simulation Verification** | **PASS** | AMD Vivado `xsim` | 8b/10b unit test PASS, PRBS-16 descrambler reversibility PASS, 2-cycle latency. |
 | **TX$\to$RX Loopback Regression** | **PASS** | AMD Vivado `xsim` | 1331 transactions, 1328 scoreboard matches, 0 mismatches, 4-cycle latency. |
-| **Out-of-Context Synthesis** | **PASS** | AMD Vivado 2024.2 | TX (73 LUTs, 38 FFs), RX (70 LUTs, 42 FFs), 0 latches, 0 errors. |
-| **FPGA Top Synthesis & P&R** | **PASS** | `xc7z020clg484-1` | Top Wrapper: 199 Slice LUTs (0.37%), 156 FFs (0.15%), 69 Slices (0.52%). |
-| **Timing Closure** | **PASS** | AMD Vivado 2024.2 | 100 MHz constraint ($10.0 \text{ ns}$). **WNS = +3.816 ns**, **TNS = 0.000 ns** ($F_{max} = 161.7 \text{ MHz}$). |
-| **Power Estimation** | **PERFORMED** | Vivado `report_power` | Total On-Chip Power: **0.109 W (109 mW)** (Dynamic: 4 mW, Static: 106 mW). |
-| **DRC Verification** | **PASS** | Vivado `report_drc` | 0 Errors, 0 Critical Warnings. |
-| **Bitstream Generation** | **SUCCESS** | Vivado Bitgen | Generated at `results/fpga/zedboard_phy_top.bit`. |
+| **ZedBoard Top Wrapper Sim** | **PASS** | AMD Vivado `xsim` | Manual + 36 auto-mode pulses (incl. `4'hF` K28.5 slots & `0x0F` invalid-K error flag), 0 errors. |
+| **K28.5 Comma Aligner Sim** | **PASS** | AMD Vivado `xsim` | All 10 bit-slip offsets (`0..9`), both K28.5 polarities (`RD-`/`RD+`), full TX$\to$RX recovery, 0 errors. |
+| **Dual-Clock CDC & SKP Sim** | **PASS** | AMD Vivado `xsim` | Async Gray-FIFO (`rx_clk` $\leftrightarrow$ `sys_clk`), $\pm$20,000 ppm & +300 ppm drift, pairwise SKP drop & elastic hold, 0 errors. |
+| **FPGA Top Synthesis & P&R** | **PASS** | `xc7z020clg484-1` | `zedboard_phy_top`: 220 Slice LUTs (0.41%), 183 FFs (0.17%), 0 latches. |
+| **Timing Closure (FPGA Top)** | **PASS** | AMD Vivado 2024.2 | 100 MHz constraint ($10.0 \text{ ns}$). **WNS = +3.027 ns**, **WHS = +0.119 ns** ($F_{max} = 143.4 \text{ MHz}$). |
+| **Dual-Clock CDC P&R & STA** | **PASS** | `xc7z020clg484-1` | `phy_rx_cdc_top`: 211 LUTs (8 LUTRAM), 132 FFs; `rx_clk` WNS **+2.977 ns**, `sys_clk` WNS **+3.448 ns**, `max_delay` MET. |
+| **Power Estimation** | **PERFORMED** | Vivado `report_power` | Total On-Chip Power (`zedboard_phy_top`): **0.109 W (109 mW)** (Dynamic: 3 mW, Static: 106 mW). |
+| **DRC & Bitstream Generation** | **SUCCESS** | Vivado Bitgen | 0 DRC errors (`zedboard_phy_top.bit` generated at `results/fpga/zedboard_phy_top.bit`). |
 | **Hardware Validation** | **NOT PERFORMED** | Physical ZedBoard | Physical ZedBoard hardware access was unavailable in current environment. |
 
 ---
@@ -83,16 +85,22 @@ usb3-digital-phy/
 ├── rtl/                        # Synthesizable Verilog-2001 Source Files
 │   ├── phy_tx_top.v            # Top-level TX PHY datapath module
 │   ├── scrambler_byte.v        # PRBS-16 LFSR byte scrambler
-│   ├── encoder_8b10b.v         # 8b/10b encoder & disparity tracker
-│   ├── phy_rx_top.v            # Top-level RX PHY datapath module
+│   ├── encoder_8b10b.v         # 8b/10b encoder, disparity tracker & invalid-K check
+│   ├── phy_rx_top.v            # Single-clock RX PHY datapath (optional comma aligner)
+│   ├── phy_rx_cdc_top.v        # Dual-clock RX PHY with comma aligner & CDC elastic FIFO
+│   ├── comma_aligner.v         # K28.5 comma detector & 10-bit barrel-shifter aligner
+│   ├── async_elastic_fifo.v    # Gray-coded dual-clock CDC FIFO with SKP compensation
 │   ├── decoder_10b8b.v         # 8b/10b decoder & error checker
 │   ├── descrambler_byte.v      # PRBS-16 LFSR byte descrambler
 │   └── zedboard_phy_top.v      # FPGA top-level wrapper with demonstration logic
 │
 ├── tb/                         # Self-Checking Verification Testbenches
-│   ├── tb_phy_tx.v             # Comprehensive TX verification suite
+│   ├── tb_phy_tx.v             # Comprehensive TX verification suite (incl. invalid-K)
 │   ├── tb_phy_rx.v             # RX functional & unit test suite
-│   └── tb_phy_loopback.v       # Integrated end-to-end TX->RX loopback regression
+│   ├── tb_phy_loopback.v       # Integrated end-to-end TX->RX loopback regression
+│   ├── tb_zedboard_phy.v       # ZedBoard wrapper manual & auto-mode testbench
+│   ├── tb_comma_aligner.v      # Bit-slip 0..9 comma alignment & TX->RX recovery suite
+│   └── tb_cdc_elastic.v        # Dual-clock CDC & SKP clock-drift compensation suite
 │
 ├── docs/                       # Architecture & Interface Documentation
 │   ├── TX_INTERFACE_SPEC.md     # TX datapath specification & pipeline contracts
@@ -101,10 +109,12 @@ usb3-digital-phy/
 │   └── FPGA_IMPLEMENTATION.md   # FPGA implementation architecture document
 │
 ├── constraints/                # Xilinx XDC Board Constraints
-│   └── zedboard_phy.xdc        # Avnet ZedBoard pin & clock constraints
+│   ├── zedboard_phy.xdc        # Avnet ZedBoard pin & clock constraints
+│   └── phy_cdc.xdc             # Dual-clock CDC & -datapath_only max-delay constraints
 │
 ├── scripts/                    # Automation Scripts
-│   └── build_fpga.tcl          # Reproducible Vivado build script (Synth -> Bitstream)
+│   ├── build_fpga.tcl          # Reproducible Vivado build script (Synth -> Bitstream)
+│   └── build_cdc_check.tcl     # Dual-clock CDC synthesis, P&R & report_cdc signoff
 │
 └── results/                    # Verification Logs, Schematics & Figures
     ├── simulation/             # Verified xsim loopback regression output
@@ -153,6 +163,27 @@ xsim tb_phy_tx_sim -R
 xvlog tb/tb_phy_rx.v rtl/decoder_10b8b.v rtl/descrambler_byte.v rtl/phy_rx_top.v rtl/scrambler_byte.v rtl/encoder_8b10b.v rtl/phy_tx_top.v
 xelab tb_phy_rx -s tb_phy_rx_sim
 xsim tb_phy_rx_sim -R
+```
+
+### Run ZedBoard Wrapper Verification:
+```powershell
+xvlog tb/tb_zedboard_phy.v rtl/zedboard_phy_top.v rtl/scrambler_byte.v rtl/encoder_8b10b.v rtl/phy_tx_top.v rtl/decoder_10b8b.v rtl/descrambler_byte.v rtl/phy_rx_top.v
+xelab tb_zedboard_phy -s tb_zedboard_phy_sim
+xsim tb_zedboard_phy_sim -R
+```
+
+### Run K28.5 Comma Aligner Verification (0..9 Bit-Slip Offsets):
+```powershell
+xvlog tb/tb_comma_aligner.v rtl/comma_aligner.v rtl/decoder_10b8b.v rtl/descrambler_byte.v rtl/phy_rx_top.v rtl/scrambler_byte.v rtl/encoder_8b10b.v rtl/phy_tx_top.v
+xelab tb_comma_aligner -s tb_comma_aligner_sim
+xsim tb_comma_aligner_sim -R
+```
+
+### Run Dual-Clock CDC & SKP Elastic Buffer Verification:
+```powershell
+xvlog tb/tb_cdc_elastic.v rtl/async_elastic_fifo.v rtl/phy_rx_cdc_top.v rtl/comma_aligner.v rtl/decoder_10b8b.v rtl/descrambler_byte.v rtl/scrambler_byte.v rtl/encoder_8b10b.v rtl/phy_tx_top.v
+xelab tb_cdc_elastic -s tb_cdc_elastic_sim
+xsim tb_cdc_elastic_sim -R
 ```
 
 ---
